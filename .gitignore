@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+src-tauri/target/
+releases/
+*.exe
+*.msi
+*.pdb
+
+# Local / OS clutter
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*

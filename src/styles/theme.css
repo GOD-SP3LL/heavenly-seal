@@ -1,0 +1,534 @@
+/* ==========================================================================
+   Heavenly Seal — Light Theme & 60/120fps Motion Utilities
+   100% Offline, GPU-Composited Animations (transform & opacity only)
+   ========================================================================== */
+
+:root {
+  /* Core Light Surfaces */
+  --bg-shell: #f3f1f6;
+  --bg-window-outer: #f3f1f6;
+  --bg-sheet: #ffffff;
+  --bg-disguise-frame: #0f1012;
+  --bg-charcoal-panel: #ffffff;
+  --bg-charcoal-elevated: #f9f8fb;
+  --bg-vault-surface: #ffffff;
+  --bg-vault-card: rgba(255, 255, 255, 0.92);
+  --bg-vault-card-hover: #f9f8fb;
+
+  /* Inputs & Glass */
+  --bg-input: #f9f8fb;
+  --bg-input-hover: #f4f2f8;
+  --bg-input-focus: #ffffff;
+  --bg-glass-right: rgba(255, 255, 255, 0.72);
+
+  /* Ink & Typography Colors */
+  --ink-primary: #18181b;
+  --text-primary: #18181b;
+  --ink-secondary: #3f3f46;
+  --text-secondary: #3f3f46;
+  --ink-muted: #646470;
+  --text-muted: #646470;
+  --text-subtle: #8e8e9a;
+  --text-on-white: #ffffff;
+
+  /* Palette Accents */
+  --accent-crimson: #e62733;
+  --accent-crimson-soft: rgba(230, 39, 51, 0.10);
+  --accent-gold: #b88b2a;
+  --accent-gold-bright: #c89b3c;
+  --accent-gold-soft: rgba(184, 139, 42, 0.12);
+  --accent-teal: #2a8686;
+  --accent-violet: #8b7ec8;
+  --accent-amber: #c89b3c;
+  --accent-success: #2a8686;
+  --accent-success-soft: rgba(42, 134, 134, 0.11);
+  --accent-danger: #e62733;
+  --accent-danger-soft: rgba(230, 39, 51, 0.10);
+
+  /* Borders & Hairlines */
+  --border-glass: rgba(24, 24, 27, 0.12);
+  --border-subtle: rgba(24, 24, 27, 0.09);
+  --border-focus: rgba(184, 139, 42, 0.62);
+  --border-gold: rgba(184, 139, 42, 0.36);
+
+  /* Support Card Tokens */
+  --support-dark-bg: rgba(18, 20, 27, 0.74);
+  --support-grad: rgba(18, 20, 27, 0.74);
+  --support-cta-text: #18181b;
+
+  /* Radii */
+  --radius-frame: 18px;
+  --radius-card: 22px;
+  --radius-support: 16px;
+  --radius-input: 12px;
+  --radius-pill: 9999px;
+  --radius-sm: 8px;
+
+  /* Shadows */
+  --shadow-frame: 0 24px 64px rgba(24, 24, 27, 0.14);
+  --shadow-glass-card: 0 28px 74px rgba(24, 24, 27, 0.12), 0 6px 22px rgba(184, 139, 42, 0.09);
+  --shadow-support: 0 14px 36px rgba(24, 24, 27, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+
+  /* Typography — 100% local system/fallbacks, zero external requests */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "Inter", system-ui, sans-serif;
+  --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", "Consolas", "SFMono-Regular", ui-monospace, monospace;
+
+  /* Motion Curves (GPU-composited 60/120fps) */
+  --ease-anime: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --focus-ring: 0 0 0 3px rgba(24, 24, 27, 0.10);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-shell);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* Allow text selection inside inputs/textareas/code previews */
+input,
+textarea,
+pre,
+code,
+.selectable {
+  user-select: text;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  border-color: rgba(24, 24, 27, 0.36);
+  box-shadow: var(--focus-ring);
+}
+
+button:focus-visible {
+  outline: 2px solid rgba(24, 24, 27, 0.38);
+  outline-offset: 2px;
+}
+
+/* Crisp Minimal Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(24, 24, 27, 0.16);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(24, 24, 27, 0.28);
+}
+
+/* ==========================================================================
+   GPU-Composited 60/120fps Animation Primitives (transform + opacity ONLY)
+   ========================================================================== */
+
+.hs-press,
+.hs-btn-press {
+  transition: transform 150ms var(--ease-anime), opacity 150ms ease;
+  will-change: transform;
+}
+
+.hs-press:active:not(:disabled),
+.hs-btn-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@keyframes hs-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.hs-enter,
+.hs-card-enter {
+  animation: hs-enter 300ms var(--ease-anime) both;
+}
+
+@keyframes hs-modal-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.hs-modal-enter {
+  animation: hs-modal-enter 240ms var(--ease-anime) both;
+}
+
+@keyframes hs-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-6px, 0, 0); }
+  40% { transform: translate3d(5px, 0, 0); }
+  60% { transform: translate3d(-4px, 0, 0); }
+  80% { transform: translate3d(3px, 0, 0); }
+}
+
+.hs-shake {
+  animation: hs-shake 320ms var(--ease-anime);
+}
+
+@keyframes hs-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.hs-spin {
+  animation: hs-spin 850ms linear infinite;
+}
+
+/* Hide Microsoft Edge / WebView2 built-in password reveal & clear icons so only our custom eye renders */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Continuous opposite-direction GPU marquee for SupportCard watermark */
+@keyframes hs-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.hs-marquee-row {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  contain: layout paint;
+  backface-visibility: hidden;
+  will-change: transform;
+  animation: hs-marquee-scroll 20s linear infinite;
+}
+
+.hs-marquee-reverse {
+  animation-direction: reverse;
+}
+
+/* GPU-composited Splash Screen animations (transform + opacity only) */
+@keyframes hs-splash-content-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes hs-splash-ring-pulse {
+  0% {
+    opacity: 0.55;
+    transform: translate3d(0, 0, 0) scale(0.94);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1.22);
+  }
+}
+
+@keyframes hs-splash-bar-fill {
+  0% {
+    transform: scaleX(0.06);
+  }
+  55% {
+    transform: scaleX(0.72);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hs-splash-fade-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1.018);
+  }
+}
+
+@keyframes hs-splash-art-drift {
+  from {
+    opacity: 0.92;
+    transform: translate3d(0, 0, 0) scale(1.045);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.hs-splash-art {
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation: hs-splash-art-drift 1700ms var(--ease-anime) both;
+}
+
+.hs-splash-content {
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation: hs-splash-content-in 360ms var(--ease-anime) both;
+}
+
+.hs-splash-ring {
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation: hs-splash-ring-pulse 1500ms var(--ease-anime) infinite;
+}
+
+.hs-splash-bar {
+  backface-visibility: hidden;
+  will-change: transform;
+  animation-name: hs-splash-bar-fill;
+  animation-timing-function: var(--ease-anime);
+  animation-fill-mode: forwards;
+}
+
+/* Material Design 3 linear progress active segment */
+@keyframes hs-md3-fill {
+  0% {
+    width: 8%;
+  }
+  58% {
+    width: 72%;
+  }
+  100% {
+    width: calc(100% - 12px);
+  }
+}
+
+.hs-md3-active {
+  will-change: width;
+  animation-name: hs-md3-fill;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  animation-fill-mode: forwards;
+}
+
+.hs-splash-exit {
+  will-change: transform, opacity;
+  animation: hs-splash-fade-out 280ms var(--ease-anime) forwards;
+}
+
+/* Floating top-left popover widget entrance (anchored top-left, GPU-only) */
+@keyframes hs-popover-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.hs-popover-enter {
+  transform-origin: top left;
+  contain: layout style paint;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  animation: hs-popover-in 210ms var(--ease-anime) both;
+}
+
+/* Animated marching-ants dashed border for drag-and-drop overlay */
+@keyframes hs-marching-ants {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.hs-marching-ants {
+  will-change: stroke-dashoffset;
+  animation: hs-marching-ants 900ms linear infinite;
+}
+
+/* Gentle continuous 3D orbit for About card self-solving Rubik's Cube */
+@keyframes hs-cube-orbit {
+  0% {
+    transform: rotateX(-24deg) rotateY(32deg);
+  }
+  50% {
+    transform: rotateX(-18deg) rotateY(54deg);
+  }
+  100% {
+    transform: rotateX(-24deg) rotateY(32deg);
+  }
+}
+
+.hs-cube-orbit {
+  will-change: transform;
+  animation: hs-cube-orbit 9s ease-in-out infinite;
+}
+
+/* Status checklist 2x2 dot loader & circled check animation */
+@keyframes hs-dot-pulse {
+  0%, 100% {
+    opacity: 0.28;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes hs-check-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.68);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.hs-check-pop {
+  animation: hs-check-pop 240ms var(--ease-anime) both;
+}
+
+.hs-hover-lift {
+  transition: transform 180ms var(--ease-anime), opacity 160ms ease;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.hs-hover-lift:hover:not(:disabled) {
+  transform: translate3d(0, -1px, 0) scale(1.015);
+}
+
+.hs-hover-lift:active:not(:disabled) {
+  transform: translate3d(0, 0, 0) scale(0.97);
+}
+
+@keyframes hs-drawer-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hs-drawer-enter {
+  animation: hs-drawer-enter 280ms var(--ease-anime) both;
+  contain: layout style paint;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+@keyframes hs-scrim-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.hs-scrim-enter {
+  animation: hs-scrim-enter 200ms ease both;
+  backface-visibility: hidden;
+  will-change: opacity;
+}
+
+.hs-pose-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  pointer-events: none;
+  contain: layout paint;
+  backface-visibility: hidden;
+  will-change: opacity, transform;
+  transition:
+    opacity 220ms var(--ease-anime),
+    transform 220ms var(--ease-anime);
+}
+
+.hs-progress-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background-color: #18181b;
+  transform-origin: left center;
+  will-change: transform;
+  transition: transform 220ms var(--ease-anime);
+}
+
+.hs-dark-input:focus-visible {
+  border-color: rgba(244, 244, 245, 0.34);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-press,
+  .hs-btn-press,
+  .hs-hover-lift,
+  .hs-enter,
+  .hs-card-enter,
+  .hs-modal-enter,
+  .hs-drawer-enter,
+  .hs-scrim-enter,
+  .hs-pose-layer,
+  .hs-progress-fill,
+  .hs-shake,
+  .hs-spin,
+  .hs-marquee-row,
+  .hs-splash-art,
+  .hs-splash-content,
+  .hs-splash-ring,
+  .hs-splash-bar,
+  .hs-md3-active,
+  .hs-marching-ants,
+  .hs-cube-orbit,
+  .hs-splash-exit {
+    animation: none !important;
+    transition: none !important;
+  }
+}

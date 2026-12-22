@@ -1,0 +1,9 @@
+{
+  "identifier": "default",
+  "description": "Minimal offline capability for Heavenly Seal main window",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "dialog:default"
+  ]
+}
